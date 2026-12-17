@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國小數學小挑戰（加減乘除）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: linear-gradient(135deg, #ffe5ec, #e2ece9);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      background: #fff;
+      border: 4px solid #ffb3c6;
+      border-radius: 24px;
+      padding: 26px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      text-align: center;
+    }
+    h1 { color: #d6336c; font-size: 24px; margin-bottom: 6px; }
+    .sub { color: #666; font-size: 14px; margin-bottom: 18px; }
+    #q-type {
+      display: inline-block;
+      background: #fff3bf;
+      color: #8f5c00;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    #q-text { font-size: 22px; font-weight: bold; color: #333; margin-bottom: 16px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border: 2px solid #ffb3c6;
+      border-radius: 14px;
+      background: #ffe5ec;
+      color: #5a2a38;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn:hover { background: #ffc2d1; }
+    #input-box { display: none; margin-bottom: 12px; }
+    #ans-input {
+      width: 140px;
+      padding: 10px;
+      font-size: 20px;
+      text-align: center;
+      border: 3px solid #ffb3c6;
+      border-radius: 12px;
+    }
+    #msg { margin-top: 12px; font-size: 16px; font-weight: bold; min-height: 24px; }
+    .back-link {
+      display: inline-block;
+      margin-top: 18px;
+      color: #2a9d8f;
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🧮 國小數學小挑戰</h1>
+    <div class="sub">適合國小一年級～三年級｜選擇題・問答題・是非題</div>
+    <div id="q-type"></div>
+    <div id="q-text"></div>
+    <div id="options"></div>
+    <div id="input-box">
+      <input id="ans-input" type="number" placeholder="輸入答案" />
+      <button class="btn" onclick="submitInput()">送出答案</button>
+    </div>
+    <div id="msg"></div>
+    <a class="back-link" href="../index.html">⬅ 回到 3D 復古騎樓小鎮</a>
+  </div>
+
+  <script>
+    // 國小 1～3 年級加減乘除題庫（涵蓋選擇題、問答題、是非題）
+    const questions = [
+      { type: "選擇題", q: "9 + 6 = ？", options: ["14", "15", "16"], answer: "15" },
+      { type: "問答題", q: "18 - 9 = ？", answer: "9" },
+      { type: "是非題", q: "4 × 5 = 20 對嗎？", options: ["⭕ 對", "❌ 錯"], answer: "⭕ 對" },
+      { type: "選擇題", q: "12 ÷ 3 = ？", options: ["3", "4", "6"], answer: "4" },
+      { type: "是非題", q: "7 + 5 = 11 對嗎？", options: ["⭕ 對", "❌ 錯"], answer: "❌ 錯" },
+      { type: "問答題", q: "6 × 3 = ？", answer: "18" }
+    ];
+
+    let idx = 0;
+    let score = 0;
+
+    // 渲染目前題目與作答介面
+    function renderQuestion() {
+      const qBox = document.getElementById("options");
+      const inputBox = document.getElementById("input-box");
+      const msg = document.getElementById("msg");
+      qBox.innerHTML = "";
+      msg.innerText = "";
+
+      if (idx >= questions.length) {
+        document.getElementById("q-type").innerText = "完成挑戰";
+        document.getElementById("q-text").innerText = `🎉 你答對了 ${score} / ${questions.length} 題！`;
+        inputBox.style.display = "none";
+        return;
+      }
+
+      const item = questions[idx];
+      document.getElementById("q-type").innerText = `${item.type}（第 ${idx + 1} / ${questions.length} 題）`;
+      document.getElementById("q-text").innerText = item.q;
+
+      if (item.type === "問答題") {
+        inputBox.style.display = "block";
+        document.getElementById("ans-input").value = "";
+      } else {
+        inputBox.style.display = "none";
+        item.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "btn";
+          btn.innerText = opt;
+          btn.onclick = () => checkAnswer(opt);
+          qBox.appendChild(btn);
+        });
+      }
+    }
+
+    // 處理問答題輸入送出
+    function submitInput() {
+      const val = document.getElementById("ans-input").value.trim();
+      checkAnswer(val);
+    }
+
+    // 比對答案並切換下一題
+    function checkAnswer(userAns) {
+      const msg = document.getElementById("msg");
+      if (userAns === questions[idx].answer) {
+        score++;
+        msg.style.color = "#2a9d8f";
+        msg.innerText = "✅ 答對了！好棒！";
+        idx++;
+        setTimeout(renderQuestion, 700);
+      } else {
+        msg.style.color = "#e63946";
+        msg.innerText = "❌ 再想一下喔！";
+      }
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
